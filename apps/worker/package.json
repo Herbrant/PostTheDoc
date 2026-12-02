@@ -14,14 +14,14 @@
   "dependencies": {
     "@hono/zod-validator": "^0.9.1",
     "@postthedoc/shared": "*",
-    "hono": "^4.13.14",
+    "hono": "^4.13.23",
     "zod": "^4.6.6"
   },
   "devDependencies": {
-    "@cloudflare/vitest-plugin": "^1.4.10",
-    "@cloudflare/workers-types": "^5.20261029.1",
+    "@cloudflare/vitest-plugin": "^1.10.1",
+    "@cloudflare/workers-types": "^5.20261129.1",
     "typescript": "^6.0.3",
     "vitest": "^4.1.0",
-    "wrangler": "^4.130.0"
+    "wrangler": "^4.169.1"
   }
 }
