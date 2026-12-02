@@ -1,6 +1,7 @@
 import json
 import logging
 import shutil
+from functools import partial
 from pathlib import Path
 
 import httpx
@@ -9,8 +10,9 @@ import respx
 
 from postthedoc.archive import ArchiveStore
 from postthedoc.cli import main
+from postthedoc.pipeline import Pipeline
 from postthedoc.sources.mur import SECTIONS_BY_KEY
-from tests.factories import REPO_ROOT
+from tests.factories import NOW, REPO_ROOT
 
 JOBS = SECTIONS_BY_KEY["jobs"]
 
@@ -65,7 +67,11 @@ def test_dry_run_writes_digests(tmp_path: Path, fixtures: Path):
 
 
 @respx.mock
-def test_dry_run_can_update_a_seen_copy(tmp_path: Path, fixtures: Path):
+def test_dry_run_can_update_a_seen_copy(
+    tmp_path: Path, fixtures: Path, monkeypatch: pytest.MonkeyPatch
+):
+    # Saving prunes calls by deadline: the fixture's calls must not have expired yet.
+    monkeypatch.setattr("postthedoc.cli.Pipeline", partial(Pipeline, clock=lambda: NOW))
     mock_jobs(fixtures)
     users = tmp_path / "users.json"
     users.write_text("[]")
