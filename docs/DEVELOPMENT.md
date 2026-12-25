@@ -66,16 +66,16 @@ GitHub Actions ─────────────────┘           
 
 ## Layout
 
-| Path                 | Contents                                                                                                                                 |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/pipeline/`     | Python pipeline (uv project): `sources/` (MUR scraper), `digest/`, `mail/`, `storage/` (seen.json, D1), `pipeline.py`, `cli.py`          |
-| `apps/worker/`       | Cloudflare Worker (Hono + D1): `routes/`, `middleware/`, `services/`, `db/`, `email/`, `pages/`, `migrations/`                           |
-| `apps/web/`          | Astro site for GitHub Pages: `pages/`, `layouts/`, `components/`, browser logic in `scripts/`, `styles/`                                 |
-| `packages/shared/`   | TypeScript package used by the Worker and the web app: contract, reference tables, API types and schemas                                 |
-| `data/contract.json` | values shared by every part (see above)                                                                                                  |
-| `data/reference/`    | roles, regions (ISO 3166-2), G.S.D. and institutions (→ region), shared by every part                                                    |
-| `data/seen.json`     | calls already seen, updated by the daily job                                                                                             |
-| `data/archive/`      | every call ever seen, for the open dataset: `calls.jsonl` (updated by the daily job), `reviewed.json` (titles checked for personal data) |
+| Path                 | Contents                                                                                                                                                 |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/pipeline/`     | Python pipeline (uv project): `sources/` (MUR scraper), `digest/`, `mail/`, `storage/` (seen.json, D1), `pipeline.py`, `cli.py`                          |
+| `apps/worker/`       | Cloudflare Worker (Hono + D1): `routes/`, `middleware/`, `services/`, `db/`, `email/`, `pages/`, `migrations/`                                           |
+| `apps/web/`          | Astro site for GitHub Pages: `pages/`, `layouts/`, `components/`, browser logic in `scripts/`, `styles/`                                                 |
+| `packages/shared/`   | TypeScript package used by the Worker and the web app: contract, reference tables, API types and schemas                                                 |
+| `data/contract.json` | values shared by every part (see above)                                                                                                                  |
+| `data/reference/`    | roles, regions (ISO 3166-2), G.S.D. and institutions (→ region), shared by every part                                                                    |
+| `data/seen.json`     | calls already seen, updated by the daily job                                                                                                             |
+| `data/archive/`      | every call ever seen, for the open dataset: `calls.jsonl` (updated by the daily job), `reviewed.json` (titles checked for personal data)                 |
 | `.github/workflows/` | `daily.yml` (notifications), `ci.yml`, `deploy-worker.yml`, `pages.yml` (web app), `dataset.yml` (open dataset), `runner-image.yml` (daily job's runner) |
 
 The JavaScript projects are npm workspaces of the root `package.json`; Biome lints and formats
