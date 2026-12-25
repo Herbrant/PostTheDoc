@@ -27,8 +27,10 @@ The service relies on these providers, which process data on behalf of the contr
 
 - **Cloudflare, Inc.** (United States): API, subscriber database (stored in the European Union) and Turnstile anti-bot check.
 - **Brevo** (France): email delivery. Open and click tracking is turned off for individual recipients: Brevo only counts them in aggregate.
-- **GitHub, Inc.** (United States): hosting of the site and the daily check of new calls, which reads the subscriber list to prepare the emails.
+- **GitHub, Inc.** (United States): hosting of the site, starting the daily check of new calls and keeping its technical logs.
 - **Umami Software, Inc.** (United States): visit statistics, stored in the European region of Umami Cloud.
+
+The daily check of new calls runs on a **personal server managed directly by the controller**: it reads the subscriber list from the database, with preferences and delivery history, to prepare the emails and hand them to Brevo for delivery. The list is only used while the check runs and is not stored on the server.
 
 Cloudflare, GitHub and Umami may process data outside the European Union. Transfers rely on the adequacy decision on the EU-US Data Privacy Framework, for certified providers, or on the standard contractual clauses approved by the European Commission (Article 46).
 
@@ -69,4 +71,4 @@ The Cloudflare Turnstile anti-bot check is loaded only on the subscribe and mana
 
 Any change to this notice will be published on this page; if the purposes or the providers change, subscribers will be told by email.
 
-Last updated: 2 October 2026.
+Last updated: 25 December 2026.

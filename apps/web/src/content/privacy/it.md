@@ -27,8 +27,10 @@ Il servizio si appoggia a questi fornitori, che trattano i dati per conto del ti
 
 - **Cloudflare, Inc.** (Stati Uniti): API, database degli iscritti (conservato nell'Unione europea) e verifica anti-bot Turnstile.
 - **Brevo** (Francia): invio delle email. Il tracciamento di aperture e clic è disattivato per il singolo destinatario: Brevo li conta solo in forma aggregata.
-- **GitHub, Inc.** (Stati Uniti): hosting del sito ed esecuzione del controllo giornaliero dei bandi, che legge l'elenco degli iscritti per preparare le email.
+- **GitHub, Inc.** (Stati Uniti): hosting del sito, avvio del controllo giornaliero dei bandi e conservazione dei suoi log tecnici.
 - **Umami Software, Inc.** (Stati Uniti): statistiche di visita, conservate nella regione europea di Umami Cloud.
+
+Il controllo giornaliero dei bandi viene eseguito su un **server personale gestito direttamente dal titolare**: legge dal database l'elenco degli iscritti, con le preferenze e lo storico invii, per preparare le email e affidarne l'invio a Brevo. L'elenco viene usato solo durante l'esecuzione e non viene archiviato sul server.
 
 Cloudflare, GitHub e Umami possono trattare dati fuori dall'Unione europea. I trasferimenti avvengono sulla base della decisione di adeguatezza sull'EU-US Data Privacy Framework, per i fornitori certificati, o delle clausole contrattuali standard approvate dalla Commissione europea (art. 46).
 
@@ -69,4 +71,4 @@ La verifica anti-bot di Cloudflare Turnstile viene caricata solo nelle pagine di
 
 Eventuali modifiche a questa informativa saranno pubblicate su questa pagina; se cambiano le finalità o i fornitori, gli iscritti ne saranno informati via email.
 
-Ultimo aggiornamento: 2 ottobre 2026.
+Ultimo aggiornamento: 25 dicembre 2026.
