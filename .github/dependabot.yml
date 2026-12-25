@@ -23,6 +23,11 @@ updates:
       - dependency-name: vitest
         versions: [">=5"]
 
+  - package-ecosystem: docker
+    directory: /infra/runner
+    schedule:
+      interval: monthly
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

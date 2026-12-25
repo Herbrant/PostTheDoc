@@ -2,7 +2,9 @@
 
 Technical notes for running, developing and self-hosting PostTheDoc. For what the project is and why it exists, see the [README](../README.md).
 
-No server to run: everything fits in the free tiers of GitHub Actions, Cloudflare and Brevo.
+Everything fits in the free tiers of GitHub Actions, Cloudflare and Brevo, except the daily job:
+since December 2026 the MUR portal refuses GitHub's runners, so it needs
+[a machine of your own](#daily-job-on-your-own-server).
 
 ## Architecture
 
@@ -74,7 +76,7 @@ GitHub Actions ─────────────────┘           
 | `data/reference/`    | roles, regions (ISO 3166-2), G.S.D. and institutions (→ region), shared by every part                                                    |
 | `data/seen.json`     | calls already seen, updated by the daily job                                                                                             |
 | `data/archive/`      | every call ever seen, for the open dataset: `calls.jsonl` (updated by the daily job), `reviewed.json` (titles checked for personal data) |
-| `.github/workflows/` | `daily.yml` (notifications), `ci.yml`, `deploy-worker.yml`, `pages.yml` (web app), `dataset.yml` (open dataset)                          |
+| `.github/workflows/` | `daily.yml` (notifications), `ci.yml`, `deploy-worker.yml`, `pages.yml` (web app), `dataset.yml` (open dataset), `runner-image.yml` (daily job's runner) |
 
 The JavaScript projects are npm workspaces of the root `package.json`; Biome lints and formats
 them all (`biome.json`).
@@ -187,6 +189,51 @@ Optionally, `pre-commit install` runs the linters and formatters before every co
    builds and publishes the frontend (again after every `daily.yml` run, for the open calls page).
 5. Run `daily.yml` manually: the first run records the calls already open in `data/seen.json`
    without sending emails; from the next day on, only new calls are sent.
+
+### Daily job on your own server
+
+Since 23 December 2026 the MUR portal answers GitHub's runners with a bot challenge (AWS WAF:
+`HTTP 202`, `x-amzn-waf-action: challenge`). `infra/runner/` is a self-hosted GitHub runner in a
+Docker container that runs `daily.yml` elsewhere; the rest is unchanged (the Worker starts the job,
+secrets and logs stay on GitHub), and so are the other workflows, which keep using GitHub's
+runners. The container only makes outgoing connections: no port to open.
+
+The repository is public, so first set Settings → Actions → General → _Approval for running fork
+pull request workflows_ to **Require approval for all external contributors**, and never approve a
+pull request that changes `.github/workflows/` without reading it. As a second barrier the runner
+kills every job that is not `daily.yml` started from `main` (`job-started.sh`).
+
+`runner-image.yml` builds the image (amd64 and arm64) when `infra/runner/` changes and publishes it
+as `ghcr.io/herbrant/postthedoc-runner`. It holds no secrets: the registration stays on the server,
+and GitHub sends the job its secrets when it starts. After the first build, make the package public
+(your GitHub profile → Packages → postthedoc-runner → Package settings → Change visibility), or the
+server has to log in to pull it.
+
+The server needs Docker, Compose and one file, not the repository:
+
+```sh
+mkdir postthedoc-runner && cd postthedoc-runner
+curl -fsSLO https://raw.githubusercontent.com/Herbrant/PostTheDoc/main/infra/runner/compose.yaml
+docker compose pull
+docker compose run --rm runner check      # stop here if the portal refuses this machine too
+# Token from Settings → Actions → Runners → New self-hosted runner (valid for an hour)
+read -rs RUNNER_TOKEN && export RUNNER_TOKEN
+docker compose run --rm -e RUNNER_TOKEN runner register
+unset RUNNER_TOKEN
+docker compose up -d
+docker compose logs -f                    # "Listening for Jobs"
+```
+
+Forks set `REPOSITORY_URL` and `RUNNER_IMAGE` in an `.env` file next to `compose.yaml`.
+Then set the GitHub variable `DAILY_RUNNER` to `postthedoc-daily` and run `daily.yml`; deleting the
+variable goes back to GitHub's runners.
+
+While the server is off the job waits in the queue, for up to a day, and starts when it is back.
+The runner updates itself; to update the image, `docker compose pull && docker compose up -d`. The
+registration is in the `state` volume: `docker compose down -v` deletes it, and the runner has to
+be registered again.
+
+### Operating notes
 
 GDPR paperwork on the operator's side: the data processing agreements of Cloudflare, Brevo,
 GitHub and Umami are part of their terms (keep a copy); in Umami Cloud pick the EU region if

@@ -22,6 +22,7 @@ Pages, Cloudflare Workers and D1, Brevo).
 | `data/reference/`    | Roles, regions, G.S.D. and institutions, shared by every app; the observatory's denominators and map                                                    |
 | `data/seen.json`     | Calls already processed; owned by the daily job                                                                                                         |
 | `data/archive/`      | Every call ever seen (`calls.jsonl`, owned by the daily job) for the open dataset on Zenodo; `reviewed.json` lists the titles checked for personal data |
+| `infra/runner/`      | Docker container of the self-hosted GitHub runner for `daily.yml`, the only job it accepts                                                              |
 
 The pipeline reads and writes D1 through its REST API; the Worker and the pipeline share
 `TOKEN_SECRET` and the token format.

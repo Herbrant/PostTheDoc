@@ -1,0 +1,30 @@
+# Self-hosted runner of the daily job: see "Daily job on your own server" in docs/DEVELOPMENT.md.
+# The only file the server needs. The image is published by .github/workflows/runner-image.yml.
+name: postthedoc-runner
+
+services:
+  runner:
+    image: ${RUNNER_IMAGE:-ghcr.io/herbrant/postthedoc-runner:latest}
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 1m
+    environment:
+      REPOSITORY_URL: ${REPOSITORY_URL:-https://github.com/Herbrant/PostTheDoc}
+      RUNNER_NAME: ${RUNNER_NAME:-postthedoc-daily}
+    volumes:
+      - state:/home/runner/state
+    # Also disables the passwordless sudo of the base image. Never mount the Docker socket here.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 512
+    mem_limit: 2g
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  state:

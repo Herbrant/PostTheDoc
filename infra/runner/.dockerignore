@@ -1,0 +1,4 @@
+# The image is public: only what the Dockerfile copies gets in, never an .env.
+*
+!entrypoint.sh
+!job-started.sh

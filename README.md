@@ -162,9 +162,10 @@ are welcome too: [CONTRIBUTING.md](CONTRIBUTING.md) describes how to contribute 
 
 ## ✦ Deploy your own instance
 
-PostTheDoc needs no server: everything fits in the free tiers of **GitHub Actions** (daily job
-and frontend on GitHub Pages), **Cloudflare** (Worker API, D1 database, Turnstile) and **Brevo**
-(email delivery).
+PostTheDoc fits in the free tiers of **GitHub Actions** (daily job and frontend on GitHub Pages),
+**Cloudflare** (Worker API, D1 database, Turnstile) and **Brevo** (email delivery). The MUR portal
+currently refuses GitHub's runners: the daily job needs
+[a small Docker container on a machine of yours](docs/DEVELOPMENT.md#daily-job-on-your-own-server).
 
 1. **Cloudflare** — create the D1 database in the EU jurisdiction, a Turnstile widget and an API
    token; set the Worker secrets (`TOKEN_SECRET`, `BREVO_API_KEY`, `TURNSTILE_SECRET`, and
