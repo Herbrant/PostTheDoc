@@ -9,6 +9,7 @@ import time
 from collections.abc import Callable, Mapping, Sequence
 
 import httpx
+from selectolax.lexbor import LexborHTMLParser
 
 from postthedoc.models import Call
 from postthedoc.reference import ReferenceData
@@ -21,6 +22,7 @@ from postthedoc.sources.mur.parser import (
     parse_detail_page,
 )
 from postthedoc.sources.mur.sections import SECTIONS, Section
+from postthedoc.text import squash_whitespace
 
 log = logging.getLogger(__name__)
 
@@ -33,6 +35,10 @@ RETRY_DELAYS_SECONDS = (5.0, 20.0)
 # when it answers 504s: going through all of them would use up the job's time limit for nothing,
 # the Worker starts the job again later.
 PORTAL_DOWN_AFTER_SECTIONS = 2
+# What tells a page of the portal from one of the CDN in front of it (a challenge, a block).
+# No cookies: the logs of the daily job are public.
+DIAGNOSTIC_HEADERS = ("server", "x-cache", "x-amzn-waf-action", "content-type")
+DIAGNOSTIC_TEXT_LENGTH = 300
 
 
 def _retryable(exc: httpx.HTTPError) -> bool:
@@ -45,6 +51,20 @@ def _retryable(exc: httpx.HTTPError) -> bool:
 def _partial_detail_page(resp: httpx.Response) -> bool:
     return resp.status_code == httpx.codes.INTERNAL_SERVER_ERROR and is_partial_detail_page(
         resp.text
+    )
+
+
+def _describe(resp: httpx.Response) -> str:
+    """One line on an unexpected response: the page may only be served to the daily job."""
+    headers = {name: resp.headers[name] for name in DIAGNOSTIC_HEADERS if name in resp.headers}
+    tree = LexborHTMLParser(resp.text)
+    title_node = tree.css_first("title")
+    title = squash_whitespace(title_node.text()) if title_node else ""
+    tree.strip_tags(["script", "style"])
+    text = squash_whitespace(tree.body.text(separator=" ")) if tree.body else ""
+    return (
+        f"HTTP {resp.status_code}, {len(resp.content)} bytes, headers {headers}, "
+        f"title {title!r}, text {text[:DIAGNOSTIC_TEXT_LENGTH]!r}"
     )
 
 
@@ -110,7 +130,7 @@ class MurSource:
             try:
                 found, skipped = self._parser.parse_search_page(resp.text, section)
             except LayoutError as exc:
-                log.error("%s: unexpected page: %s", section.key, exc)
+                log.error("%s: unexpected page: %s (%s)", section.key, exc, _describe(resp))
                 result.failures.append(f"{self.name}/{section.key}")
                 continue
             log.info("%s: %d open calls", section.key, len(found))

@@ -225,6 +225,25 @@ def test_source_reports_sections_with_unexpected_pages(reference, load):
 
 
 @respx.mock
+def test_logs_what_an_unexpected_page_was(reference, caplog):
+    section = SECTION["jobs"]
+    respx.get(section.search_url).respond(
+        202,
+        headers={"x-amzn-waf-action": "challenge", "set-cookie": "session=private"},
+        html="<title>Verify</title><script>token()</script><p>Checking\n your browser</p>",
+    )
+    with httpx.Client() as client:
+        result = MurSource(client, reference, sections=[section]).fetch()
+    assert result.failures == ["mur/jobs"]
+    [message] = [r.getMessage() for r in caplog.records if "unexpected page" in r.getMessage()]
+    assert "HTTP 202" in message
+    assert "'x-amzn-waf-action': 'challenge'" in message
+    assert "title 'Verify', text 'Checking your browser'" in message
+    assert "private" not in message
+    assert "token()" not in message
+
+
+@respx.mock
 def test_enrich_reads_positions_and_date_from_the_detail_page(reference, load):
     url = "https://bandi.mur.gov.it/jobs.php/public/job/id_job/151524"
     respx.get(url).mock(return_value=httpx.Response(200, text=load("jobs_detail_151524.html")))
