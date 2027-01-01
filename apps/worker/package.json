@@ -12,16 +12,16 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@hono/zod-validator": "^0.9.2",
+    "@hono/zod-validator": "^0.9.3",
     "@postthedoc/shared": "*",
-    "hono": "^5.0.5",
+    "hono": "^5.0.6",
     "zod": "^4.6.6"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.13.2",
-    "@cloudflare/workers-types": "^5.20261129.1",
+    "@cloudflare/workers-types": "^5.20261225.1",
     "typescript": "^6.0.3",
     "vitest": "^4.1.0",
-    "wrangler": "^4.176.2"
+    "wrangler": "^4.177.0"
   }
 }
