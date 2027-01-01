@@ -11,10 +11,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource-variable/instrument-sans": "^5.3.1",
-    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource-variable/instrument-sans": "^6.0.0",
+    "@fontsource-variable/newsreader": "^6.0.2",
     "@postthedoc/shared": "*",
-    "astro": "^7.5.3"
+    "astro": "^7.5.4"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
